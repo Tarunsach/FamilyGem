@@ -66,12 +66,10 @@ import app.familygem.visitor.MediaContainerList
 import graph.gedcom.Bond
 import graph.gedcom.CurveLine
 import graph.gedcom.FamilyNode
-import graph.gedcom.Util
 import graph.gedcom.Graph
 import graph.gedcom.Line
 import graph.gedcom.Metric
 import graph.gedcom.PersonNode
-import graph.gedcom.Util
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -147,7 +145,7 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             binding.diagramHamburger.updateLayoutParams<ViewGroup.MarginLayoutParams> { leftMargin = insets.left; topMargin = insets.top }
             binding.diagramOptions.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = insets.top; rightMargin = insets.right }
         }
-        Util.VERTICAL_SPACE = 120 // Leaves room for name and age between the generations
+        graph.gedcom.Util.VERTICAL_SPACE = 120 // Leaves room for name and age between the generations
         FamilyNode.marriageYearProvider = {
             val converter = DateConverter(it)
             if (converter.isSingleKind && converter.firstDate.hasYear) converter.writeDate(true) else null
