@@ -43,6 +43,7 @@ import app.familygem.Memory
 import app.familygem.NewRelativeDialog
 import app.familygem.PersonEditorActivity
 import app.familygem.R
+import app.familygem.ShapeFrameLayout
 import app.familygem.U
 import app.familygem.constant.Choice
 import app.familygem.constant.Extra
