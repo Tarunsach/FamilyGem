@@ -98,13 +98,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             startActivity(Intent(this@MainActivity, TreesActivity::class.java))
         }
 
-        // Hides some menu items for non-expert users
-        if (!Global.settings.expert) {
-            val menu = binding.mainMenu.menu
-            menu.findItem(R.id.menu_sources).isVisible = false
-            menu.findItem(R.id.menu_repositories).isVisible = false
-            menu.findItem(R.id.menu_submitters).isVisible = false
-        }
+        // Hides Notes, Sources, Repositories and Submitters from the main menu
+        listOf(R.id.menu_notes, R.id.menu_sources, R.id.menu_repositories, R.id.menu_submitters)
+            .forEach { binding.mainMenu.menu.findItem(it).isVisible = false }
 
         addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
