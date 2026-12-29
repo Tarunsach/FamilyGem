@@ -291,6 +291,7 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
                 // Second measurement to get final card size
                 node.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
                 node.metric.width = toDp(node.measuredWidth)
+                if (node is GraphicPerson) node.layoutParams.height = node.measuredHeight
                 node.metric.height = toDp(
                     if (node is GraphicPerson) resources.getDimensionPixelSize(R.dimen.card_box) else node.measuredHeight
                 )
@@ -474,14 +475,13 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
                     else -> R.drawable.avatar_neutral
                 }
             )
-            findViewById<TextView>(R.id.card_name).text =
-                if (Global.settings.diagram.firstNameOnly) U.givenName(person) else U.properName(person, true)
+            val name = if (Global.settings.diagram.firstNameOnly) U.givenName(person) else U.properName(person, true)
+            val age = U.age(person)
+            findViewById<TextView>(R.id.card_name).text = if (age.isEmpty()) name else "$name\n$age"
             val titleView = findViewById<TextView>(R.id.card_title)
             val title = PersonUtil.writeTitles(person)
             if (title.isEmpty()) titleView.visibility = GONE else titleView.text = title
-            val dataView = findViewById<TextView>(R.id.card_data)
-            val age = U.age(person)
-            if (age.isEmpty()) dataView.visibility = GONE else dataView.text = age
+            findViewById<View>(R.id.card_data).visibility = GONE
             if (!U.isDead(person)) findViewById<View>(R.id.card_mourn).visibility = GONE
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             registerForContextMenu(this)

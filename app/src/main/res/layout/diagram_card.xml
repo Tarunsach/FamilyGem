@@ -48,7 +48,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:gravity="center_horizontal"
-        android:maxLines="2"
+        android:maxLines="3"
         android:textSize="15sp" />
 
     <TextView

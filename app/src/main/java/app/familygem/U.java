@@ -346,7 +346,9 @@ public class U {
                 .replaceAll("(\\d)([A-Z])", "$1 $2").replaceAll("([A-Z])(\\d)", "$1 $2")
                 .replaceAll("\\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]+", "$1");
         DateConverter converter = new DateConverter(date);
-        return converter.isSingleKind() && converter.getFirstDate().getHasYear() ? converter.getFirstDate().getDate() : null;
+        if (converter.isSingleKind() && converter.getFirstDate().getHasYear()) return converter.getFirstDate().getDate();
+        java.util.regex.Matcher year = java.util.regex.Pattern.compile("(?<!\\d)(1[6-9]|20)\\d\\d(?!\\d)").matcher(date);
+        return year.find() ? new LocalDate(Integer.parseInt(year.group()), 1, 1) : null;
     }
 
     /**
