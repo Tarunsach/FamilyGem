@@ -108,7 +108,7 @@ public class U {
     /**
      * The given name of a person or a name placeholder.
      */
-    static String givenName(Person person) {
+    public static String givenName(Person person) {
         if (person.getNames().isEmpty()) {
             return "[" + s(R.string.no_name) + "]";
         } else {

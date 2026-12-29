@@ -410,11 +410,13 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             paint.color = ResourcesCompat.getColor(resources, R.color.accent, null)
             paint.maskFilter = bmf
             setLayerType(LAYER_TYPE_SOFTWARE, paint)
-            canvas.drawRect(
-                (glowSpace - extend).toFloat(), (glowSpace - extend).toFloat(),
-                (toPx(fulcrumView!!.metric.width) + glowSpace + extend).toFloat(),
-                (toPx(fulcrumView!!.metric.height) + glowSpace + extend).toFloat(), paint
-            )
+            // The glow surrounds only the box on top of the card, not the name below it
+            val size = resources.getDimensionPixelSize(R.dimen.card_box)
+            val left = glowSpace + (toPx(fulcrumView!!.metric.width) - size) / 2F
+            val top = glowSpace.toFloat()
+            if (Global.settings.diagram.circle)
+                canvas.drawCircle(left + size / 2F, top + size / 2F, size / 2F + extend, paint)
+            else canvas.drawRect(left - extend, top - extend, left + size + extend, top + size + extend, paint)
         }
 
         override fun invalidate() {
@@ -439,10 +441,18 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             val person = personNode.person
             id = U.extractNum(person.id)
             LayoutInflater.from(context).inflate(R.layout.diagram_card, this, true)
+            val circle = Global.settings.diagram.circle
+            val frame = findViewById<ShapeFrameLayout>(R.id.card_frame)
+            frame.circle = circle
             val border = findViewById<View>(R.id.card_border)
             val sex = person.sex
-            if (sex.isMale()) border.setBackgroundResource(R.drawable.person_border_male)
-            else if (sex.isFemale()) border.setBackgroundResource(R.drawable.person_border_female)
+            border.setBackgroundResource(
+                when {
+                    sex.isMale() -> if (circle) R.drawable.person_border_male_circle else R.drawable.person_border_male
+                    sex.isFemale() -> if (circle) R.drawable.person_border_female_circle else R.drawable.person_border_female
+                    else -> if (circle) R.drawable.person_border_undefined_circle else R.drawable.person_border_undefined
+                }
+            )
             background = findViewById(R.id.card_background)
             if (person.id == Global.indi) {
                 background.setBackgroundResource(R.drawable.person_background_selected)
@@ -452,14 +462,22 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             if (personNode.isFulcrumNode) fulcrumView = this
             val wrapper = FileUtil.selectMainMedia(person)
             val imageView = findViewById<ImageView>(R.id.card_picture)
-            if (wrapper != null) loadingImages.add(Pair(wrapper, imageView)) else imageView.visibility = GONE
-            findViewById<TextView>(R.id.card_name).text = U.properName(person, true)
+            if (wrapper != null) loadingImages.add(Pair(wrapper, imageView))
+            else imageView.setImageResource(
+                when {
+                    sex.isMale() -> R.drawable.avatar_male
+                    sex.isFemale() -> R.drawable.avatar_female
+                    else -> R.drawable.avatar_neutral
+                }
+            )
+            findViewById<TextView>(R.id.card_name).text =
+                if (Global.settings.diagram.firstNameOnly) U.givenName(person) else U.properName(person, true)
             val titleView = findViewById<TextView>(R.id.card_title)
             val title = PersonUtil.writeTitles(person)
-            if (title.isEmpty()) titleView.visibility = GONE else titleView.text = title
+            if (title.isEmpty()) titleView.visibility = INVISIBLE else titleView.text = title
             val dataView = findViewById<TextView>(R.id.card_data)
             val data = U.twoDates(person, true)
-            if (data.isEmpty()) dataView.visibility = GONE else dataView.text = data
+            if (data.isEmpty()) dataView.visibility = INVISIBLE else dataView.text = data
             if (!U.isDead(person)) findViewById<View>(R.id.card_mourn).visibility = GONE
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             registerForContextMenu(this)

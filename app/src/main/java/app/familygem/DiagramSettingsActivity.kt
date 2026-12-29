@@ -145,6 +145,16 @@ class DiagramSettingsActivity : BaseActivity(R.string.diagram_settings) {
         duplicateLines.setOnCheckedChangeListener { _, _ ->
             maySave = true
         }
+        // Shape of person boxes
+        binding.diagramSettingsShape.check(
+            if (Global.settings.diagram.circle) R.id.diagramSettings_circle else R.id.diagramSettings_square
+        )
+        binding.diagramSettingsShape.setOnCheckedChangeListener { _, _ -> maySave = true }
+        // Full name or first name only
+        binding.diagramSettingsNameStyle.check(
+            if (Global.settings.diagram.firstNameOnly) R.id.diagramSettings_firstName else R.id.diagramSettings_fullName
+        )
+        binding.diagramSettingsNameStyle.setOnCheckedChangeListener { _, _ -> maySave = true }
         val alphaIn = ObjectAnimator.ofFloat(indicator, View.ALPHA, 1F)
         alphaIn.duration = 0
         val alphaOut = ObjectAnimator.ofFloat(indicator, View.ALPHA, 1F, 0F)
@@ -205,6 +215,8 @@ class DiagramSettingsActivity : BaseActivity(R.string.diagram_settings) {
                 diagram.cousins = convert(cousins.progress)
                 diagram.numbers = numbers.isChecked
                 diagram.duplicates = duplicateLines.isChecked
+                diagram.circle = binding.diagramSettingsCircle.isChecked
+                diagram.firstNameOnly = binding.diagramSettingsFirstName.isChecked
                 save()
             }
             Global.edited = true

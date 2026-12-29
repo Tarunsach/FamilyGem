@@ -105,6 +105,54 @@
         android:layout_marginTop="30dp"
         android:text="@string/duplicates_lines" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:text="@string/box_shape" />
+
+    <RadioGroup
+        android:id="@+id/diagramSettings_shape"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/diagramSettings_square"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/box_square" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/diagramSettings_circle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/box_circle" />
+    </RadioGroup>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:text="@string/name_display" />
+
+    <RadioGroup
+        android:id="@+id/diagramSettings_nameStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/diagramSettings_fullName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/full_name" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/diagramSettings_firstName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/first_name_only" />
+    </RadioGroup>
+
     <LinearLayout
         android:id="@+id/diagramSettings_indicator"
         android:layout_width="50dp"

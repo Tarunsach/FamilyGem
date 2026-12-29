@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="box_shape">Person box shape</string>
+    <string name="box_square">Square</string>
+    <string name="box_circle">Circle</string>
+    <string name="name_display">Name under the box</string>
+    <string name="full_name">Full name</string>
+    <string name="first_name_only">First name only</string>
+</resources>

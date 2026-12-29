@@ -166,6 +166,8 @@ public class Settings {
         public boolean spouses;
         public boolean numbers; // Little numbers
         public boolean duplicates; // Duplicates lines
+        public boolean circle; // Round person boxes instead of square
+        public boolean firstNameOnly; // Only the given name under the box
 
         // Default values
         DiagramSettings init() {
