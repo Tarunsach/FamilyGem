@@ -318,6 +318,38 @@ public class U {
     }
 
     /**
+     * Only the age: today's for a living person, at death for a dead one. Empty if it can't be known.
+     */
+    public static String age(Person person) {
+        LocalDate birth = null, death = null;
+        Settings.TreeSettings treeSettings = Global.settings.getCurrentTree().settings;
+        for (EventFact fact : person.getEventsFacts()) {
+            if (fact.getDate() == null || fact.getTag() == null) continue;
+            if (fact.getTag().equals("BIRT") && birth == null) birth = exactDate(fact.getDate());
+            else if (fact.getTag().equals("DEAT") && death == null) death = exactDate(fact.getDate());
+        }
+        if (birth == null) return "";
+        if (death == null) {
+            if (isDead(person)) return "";
+            death = treeSettings.customDate ? new LocalDate(treeSettings.fixedDate) : LocalDate.now();
+            if (!birth.isAfter(death) && Years.yearsBetween(birth, death).getYears() > treeSettings.lifeSpan) return "";
+        }
+        if (birth.isAfter(death)) return "";
+        return Global.context.getString(R.string.card_age, String.valueOf(Years.yearsBetween(birth, death).getYears()));
+    }
+
+    /**
+     * Also understands dates typed by hand such as "13APRIL1992".
+     */
+    private static LocalDate exactDate(String text) {
+        String date = text.toUpperCase(java.util.Locale.US)
+                .replaceAll("(\\d)([A-Z])", "$1 $2").replaceAll("([A-Z])(\\d)", "$1 $2")
+                .replaceAll("\\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]+", "$1");
+        DateConverter converter = new DateConverter(date);
+        return converter.isSingleKind() && converter.getFirstDate().getHasYear() ? converter.getFirstDate().getDate() : null;
+    }
+
+    /**
      * Writes the two main places of a person (initial – final) or null.
      */
     static String twoPlaces(Person person) {

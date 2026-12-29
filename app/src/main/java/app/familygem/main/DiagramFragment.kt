@@ -66,6 +66,7 @@ import app.familygem.visitor.MediaContainerList
 import graph.gedcom.Bond
 import graph.gedcom.CurveLine
 import graph.gedcom.FamilyNode
+import graph.gedcom.Util
 import graph.gedcom.Graph
 import graph.gedcom.Line
 import graph.gedcom.Metric
@@ -146,6 +147,7 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             binding.diagramHamburger.updateLayoutParams<ViewGroup.MarginLayoutParams> { leftMargin = insets.left; topMargin = insets.top }
             binding.diagramOptions.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = insets.top; rightMargin = insets.right }
         }
+        Util.VERTICAL_SPACE = 120 // Leaves room for name and age between the generations
         FamilyNode.marriageYearProvider = {
             val converter = DateConverter(it)
             if (converter.isSingleKind && converter.firstDate.hasYear) converter.writeDate(true) else null
@@ -290,7 +292,9 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
                 // Second measurement to get final card size
                 node.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
                 node.metric.width = toDp(node.measuredWidth)
-                node.metric.height = toDp(node.measuredHeight)
+                node.metric.height = toDp(
+                    if (node is GraphicPerson) resources.getDimensionPixelSize(R.dimen.card_box) else node.measuredHeight
+                )
             }
             graph.initNodes() // Initializes nodes and lines
             // Adds bond nodes
@@ -333,7 +337,7 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
         glowParams.leftMargin = toPx(fulcrumView!!.metric.x) - glowSpace
         glowParams.topMargin = toPx(fulcrumView!!.metric.y) - glowSpace
         moveLayout.childWidth = toPx(graph.width) + box.paddingStart * 2
-        moveLayout.childHeight = toPx(graph.height) + box.paddingTop * 2
+        moveLayout.childHeight = toPx(graph.height) + box.paddingTop * 2 + toPx(40f) // Name of the last row
         // Updates lines
         lines.invalidate()
         backLines.invalidate()
@@ -475,10 +479,10 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
                 if (Global.settings.diagram.firstNameOnly) U.givenName(person) else U.properName(person, true)
             val titleView = findViewById<TextView>(R.id.card_title)
             val title = PersonUtil.writeTitles(person)
-            if (title.isEmpty()) titleView.visibility = INVISIBLE else titleView.text = title
+            if (title.isEmpty()) titleView.visibility = GONE else titleView.text = title
             val dataView = findViewById<TextView>(R.id.card_data)
-            val data = U.twoDates(person, true)
-            if (data.isEmpty()) dataView.visibility = INVISIBLE else dataView.text = data
+            val age = U.age(person)
+            if (age.isEmpty()) dataView.visibility = GONE else dataView.text = age
             if (!U.isDead(person)) findViewById<View>(R.id.card_mourn).visibility = GONE
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             registerForContextMenu(this)
