@@ -23,7 +23,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textCapWords|textPersonName"
-            android:nextFocusForward="@+id/editor_surname" />
+            android:nextFocusForward="@+id/editor_middle" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/editor_middleLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/middle_name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/editor_nameLabel">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editor_middle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords|textPersonName" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -33,7 +49,7 @@
         android:hint="@string/surname"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editor_nameLabel">
+        app:layout_constraintTop_toBottomOf="@+id/editor_middleLabel">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/editor_surname"
@@ -76,6 +92,23 @@
     </RadioGroup>
 
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/editor_maidenLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/maiden_name"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/editor_sexGroup">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editor_maiden"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords|textPersonName" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/editor_birthDateLabel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -83,7 +116,7 @@
         android:hint="@string/birth_date"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editor_sexGroup">
+        app:layout_constraintTop_toBottomOf="@+id/editor_maidenLabel">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/editor_birthDate"

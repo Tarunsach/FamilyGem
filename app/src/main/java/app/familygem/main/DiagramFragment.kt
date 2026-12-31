@@ -2,6 +2,7 @@ package app.familygem.main
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -20,6 +21,8 @@ import android.view.View
 import android.view.View.MeasureSpec
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -27,8 +30,10 @@ import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.widget.SwitchCompat
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.text.TextUtilsCompat
 import androidx.core.view.GravityCompat
@@ -38,6 +43,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import app.familygem.DateConverter
 import app.familygem.DiagramSettingsActivity
+import app.familygem.Exporter
 import app.familygem.Global
 import app.familygem.Memory
 import app.familygem.NewRelativeDialog
@@ -119,25 +125,7 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             val drawer = requireActivity().findViewById<DrawerLayout>(R.id.main_layout)
             drawer.openDrawer(GravityCompat.START)
         }
-        binding.diagramOptions.setOnClickListener {
-            val settings = PopupMenu(context(), it)
-            val menu = settings.menu
-            menu.add(0, 0, 0, R.string.diagram_settings)
-            if (Global.gc.people.isNotEmpty()) {
-                menu.add(0, 1, 0, R.string.export_png)
-                menu.add(0, 2, 0, R.string.export_pdf)
-            }
-            settings.show()
-            settings.setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    0 -> startActivity(Intent(context(), DiagramSettingsActivity::class.java)) // Diagram settings
-                    1 -> generatePng() // Export PNG
-                    2 -> generatePdf() // Export PDF
-                    else -> return@setOnMenuItemClickListener false
-                }
-                true
-            }
-        }
+        binding.diagramOptions.setOnClickListener { showOptions(it) }
         moveLayout = binding.diagramFrame
         moveLayout.graph = graph
         box = binding.diagramBox
@@ -152,6 +140,64 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
             if (converter.isSingleKind && converter.firstDate.hasYear) converter.writeDate(true) else null
         }
         return binding.root
+    }
+
+    /** The three dots menu. A custom popup because a standard menu can't hold a toggle switch. */
+    private fun showOptions(anchor: View) {
+        val context = context()
+        val list = LinearLayout(context)
+        list.orientation = LinearLayout.VERTICAL
+        list.setBackgroundColor(ContextCompat.getColor(context, R.color.back_element))
+        val popup = PopupWindow(list, toPx(230F), ViewGroup.LayoutParams.WRAP_CONTENT, true)
+        popup.elevation = toPxFloat(8F)
+        fun prepare(view: TextView) {
+            view.textSize = 16F
+            view.setTextColor(ContextCompat.getColor(context, R.color.text))
+            view.setPadding(toPx(16F), toPx(14F), toPx(16F), toPx(14F))
+            list.addView(view, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        }
+        fun item(title: Int, action: () -> Unit) {
+            val view = TextView(context)
+            view.setText(title)
+            view.setOnClickListener { popup.dismiss(); action() }
+            prepare(view)
+        }
+        item(R.string.diagram_settings) { startActivity(Intent(context, DiagramSettingsActivity::class.java)) }
+        if (Global.gc.people.isNotEmpty()) {
+            item(R.string.export_png) { generatePng() }
+            item(R.string.export_pdf) { generatePdf() }
+            item(R.string.save) { saveBackup() }
+        }
+        val night = SwitchCompat(context)
+        night.setText(R.string.night_mode)
+        night.isChecked = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        night.setOnCheckedChangeListener { _, checked ->
+            popup.dismiss()
+            Global.settings.night = checked
+            Global.settings.save()
+            AppCompatDelegate.setDefaultNightMode(if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
+        }
+        prepare(night)
+        popup.showAsDropDown(anchor)
+    }
+
+    /** Saves a complete ZIP backup of the tree where the user wants. */
+    private fun saveBackup() {
+        FileUtil.openSaf(Global.settings.openTree, FileType.ZIP_BACKUP, saveBackupLauncher)
+    }
+
+    private val saveBackupLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data
+        if (result.resultCode == AppCompatActivity.RESULT_OK && uri != null) {
+            val context = context()
+            lifecycleScope.launch(Dispatchers.IO) {
+                val exporter = Exporter(context)
+                val done = exporter.openTree(Global.settings.openTree) && exporter.exportZipBackup(null, -1, uri)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, if (done) exporter.successMessage else exporter.errorMessage, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private fun context(): Context {
@@ -475,7 +521,8 @@ class DiagramFragment : BaseFragment(R.layout.diagram_fragment) {
                     else -> R.drawable.avatar_neutral
                 }
             )
-            val name = if (Global.settings.diagram.firstNameOnly) U.givenName(person) else U.properName(person, true)
+            val name = if (Global.settings.diagram.firstNameOnly) U.givenName(person).let { if (it.startsWith("[")) it else it.substringBefore(' ') }
+                else U.properName(person, true)
             val age = U.age(person)
             findViewById<TextView>(R.id.card_name).text = if (age.isEmpty()) name else "$name\n$age"
             val titleView = findViewById<TextView>(R.id.card_title)

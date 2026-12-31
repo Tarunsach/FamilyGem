@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Build;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 
 import com.google.gson.Gson;
@@ -144,6 +145,8 @@ public class Global extends Application {
             toBeSaved = true;
         }
         if (toBeSaved) settings.save();
+        if (settings.night != null)
+            AppCompatDelegate.setDefaultNightMode(settings.night ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
 
         backupViewModel = new BackupViewModel(this);
     }

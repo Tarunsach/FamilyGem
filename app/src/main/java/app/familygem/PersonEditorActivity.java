@@ -43,6 +43,8 @@ public class PersonEditorActivity extends BaseActivity {
     private Person person; // The person to edit or create
     private EditText givenNameView;
     private EditText surnameView;
+    private EditText middleView;
+    private EditText maidenView; // Shown for women only
     private RadioGroup radioGroup;
     private RadioButton sexMale;
     private RadioButton sexFemale;
@@ -75,6 +77,8 @@ public class PersonEditorActivity extends BaseActivity {
 
         givenNameView = findViewById(R.id.editor_name);
         surnameView = findViewById(R.id.editor_surname);
+        middleView = findViewById(R.id.editor_middle);
+        maidenView = findViewById(R.id.editor_maiden);
         radioGroup = findViewById(R.id.editor_sexGroup);
         sexMale = findViewById(R.id.editor_sex1);
         sexFemale = findViewById(R.id.editor_sex2);
@@ -94,6 +98,8 @@ public class PersonEditorActivity extends BaseActivity {
         }};
         givenNameView.setFilters(filters);
         surnameView.setFilters(filters);
+        middleView.setFilters(filters);
+        maidenView.setFilters(filters);
 
         // Toggle sex radio buttons
         View.OnClickListener radioClick = radioButton -> {
@@ -105,6 +111,7 @@ public class PersonEditorActivity extends BaseActivity {
         sexFemale.setOnClickListener(radioClick);
         sexUnknown.setOnClickListener(radioClick);
         radioGroup.setOnCheckedChangeListener((group, checked) -> {
+            findViewById(R.id.editor_maidenLabel).setVisibility(checked == R.id.editor_sex2 ? View.VISIBLE : View.GONE);
             group.post(() -> {
                 lastChecked = checked;
             });
@@ -191,8 +198,14 @@ public class PersonEditorActivity extends BaseActivity {
                         nameFromPieces = true;
                     }
                 }
-                givenNameView.setText(givenName);
+                // The first word is the first name, the rest is the middle name
+                String[] words = givenName.split("\\s+", 2);
+                givenNameView.setText(words[0]);
+                if (words.length > 1) middleView.setText(words[1]);
                 surnameView.setText(surname);
+                Name maiden = findMaidenName();
+                if (maiden != null && maiden.getValue() != null)
+                    maidenView.setText(maiden.getValue().replace("/", "").trim());
             }
             // Sex
             switch (Gender.getGender(person)) {
@@ -233,6 +246,13 @@ public class PersonEditorActivity extends BaseActivity {
         deathDateEditor.initialize(deathDate, findViewById(R.id.editor_deathAlert));
     }
 
+    private Name findMaidenName() {
+        List<Name> names = person.getNames();
+        for (int i = 1; i < names.size(); i++)
+            if ("maiden".equalsIgnoreCase(names.get(i).getType())) return names.get(i);
+        return null;
+    }
+
     private void disableDeath() {
         findViewById(R.id.editor_death).setVisibility(View.GONE);
         birthPlace.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -256,7 +276,7 @@ public class PersonEditorActivity extends BaseActivity {
         if (!TreeUtil.INSTANCE.isGlobalGedcomOk(this::save)) return; // A crash occurred because gc was null here
 
         // Name
-        String givenName = givenNameView.getText().toString().trim();
+        String givenName = (givenNameView.getText().toString().trim() + " " + middleView.getText().toString().trim()).trim();
         String surname = surnameView.getText().toString().trim();
         Name name = null;
         if (person.getNames().isEmpty()) {
@@ -282,6 +302,25 @@ public class PersonEditorActivity extends BaseActivity {
                     if (!nameSuffix.isEmpty()) value += " " + nameSuffix;
                 }
                 name.setValue(value.trim());
+            }
+        }
+
+        // Maiden name, stored as a second name of type "maiden"
+        if (sexFemale.isChecked()) {
+            String maidenName = maidenView.getText().toString().trim();
+            Name maiden = findMaidenName();
+            if (maidenName.isEmpty()) {
+                if (maiden != null) person.getNames().remove(maiden);
+            } else {
+                if (maiden == null) {
+                    List<Name> names = new ArrayList<>(person.getNames());
+                    if (names.isEmpty()) names.add(new Name()); // The first name is always the main one
+                    maiden = new Name();
+                    maiden.setType("maiden");
+                    names.add(maiden);
+                    person.setNames(names);
+                }
+                maiden.setValue(maidenName);
             }
         }
 

@@ -57,6 +57,7 @@ public class Settings {
      * Displays or hides all advanced tools.
      */
     public boolean expert;
+    public Boolean night; // Night mode chosen by the user, null follows the device
     /**
      * TreesActivity banners closed with X button that must no more be displayed.
      * 0: Shared tree banner

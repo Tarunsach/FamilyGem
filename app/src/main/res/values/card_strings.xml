@@ -7,4 +7,7 @@
     <string name="full_name">Full name</string>
     <string name="first_name_only">First name only</string>
     <string name="card_age">%1$s yrs</string>
+    <string name="middle_name">Middle name</string>
+    <string name="maiden_name">Maiden name</string>
+    <string name="night_mode">Night mode</string>
 </resources>

@@ -28,7 +28,8 @@
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/selectableItemBackground"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:srcCompat="@drawable/hamburger" />
+        app:srcCompat="@drawable/hamburger"
+        app:tint="@color/text" />
 
     <ImageButton
         android:id="@+id/diagram_options"
@@ -36,6 +37,7 @@
         android:layout_width="?attr/actionBarSize"
         android:layout_height="?attr/actionBarSize"
         android:layout_gravity="end"
+        android:tint="@color/text"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <include
